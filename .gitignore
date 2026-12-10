@@ -1,0 +1,7 @@
+.env
+*.env
+*.out
+*keys*
+secrets/
+ready-check.txt
+.DS_Store

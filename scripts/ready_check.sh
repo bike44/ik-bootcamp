@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# Ready check for the IndyKite partner bootcamp: run it before the day.
+#   bash ready_check.sh            (takes about a minute)
+# It checks the four things the course can't start without: Docker, Claude
+# Code, a Gemini API key, and the two repositories. It never prints a secret.
+# A summary without secrets is saved to $WORK/ready-check.txt: send it to
+# your instructor if anything fails.
+set -u
+TESTED_COMMIT=f9e7dc1          # developer-hub commit the course was tested on
+BOOTCAMP=${BOOTCAMP:-$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)}
+# Find developer-hub if HUB isn't set: in $WORK, or next to the bootcamp folder.
+if [ -z "${HUB:-}" ]; then
+  for c in "${WORK:-$HOME/ik-bootcamp}/developer-hub" "$BOOTCAMP/../developer-hub" "$BOOTCAMP/../ik-bootcamp/developer-hub"; do
+    if [ -d "$c/a2a/ibac-demo" ]; then HUB=$(cd "$c" && pwd); break; fi
+  done
+fi
+# WORK defaults to the folder that holds developer-hub, else ~/ik-bootcamp.
+if [ -z "${WORK:-}" ]; then
+  if [ -n "${HUB:-}" ]; then WORK=$(dirname "$HUB"); else WORK=$HOME/ik-bootcamp; fi
+fi
+HUB=${HUB:-$WORK/developer-hub}
+SECRETS=$WORK/secrets/indykite.env
+OUT=$WORK/ready-check.txt
+mkdir -p "$WORK"; : > "$OUT"
+ok=0; warn=0; fail=0; fixes=""
+log()  { printf '%s\n' "$1" >> "$OUT"; }
+pass() { printf '  \033[32mOK\033[0m    %s\n' "$1"; log "OK    $1"; ok=$((ok+1)); }
+wrn()  { printf '  \033[33mWARN\033[0m  %s\n' "$1"; log "WARN  $1"; warn=$((warn+1)); }
+bad()  { printf '  \033[31mFAIL\033[0m  %s\n' "$1"; log "FAIL  $1"; fail=$((fail+1)); fixes="$fixes\n  - $2"; }
+section() { printf '\n%s\n' "$1"; log ""; log "$1"; }
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }   # timeout that works on macOS
+
+log "Ready check $(date -u +%Y-%m-%dT%H:%MZ) on $(uname -s) $(uname -m)"
+echo "IndyKite bootcamp ready check"
+echo "  WORK=$WORK  HUB=$HUB  (set WORK / HUB to override)"
+
+section "1. Docker"
+if ! command -v docker >/dev/null; then
+  bad "docker not installed" "Install Docker Desktop: https://www.docker.com/products/docker-desktop/"
+elif ! docker info >/dev/null 2>&1; then
+  bad "Docker is installed but not running" "Start Docker Desktop and wait until it says 'running', then run this check again"
+else
+  pass "Docker $(docker version --format '{{.Server.Version}}' 2>/dev/null) running"
+  docker compose version >/dev/null 2>&1 && pass "Docker Compose v2 ($(docker compose version --short))" \
+    || bad "Docker Compose v2 missing" "Update Docker Desktop (Compose v2 ships with it)"
+  gb=$(( $(docker info --format '{{.MemTotal}}' 2>/dev/null || echo 0) / 1024 / 1024 / 1024 ))
+  if [ "$gb" -ge 7 ]; then pass "Docker memory: ${gb} GB"
+  else bad "Docker memory: ${gb} GB (needs 8 GB)" "Docker Desktop > Settings > Resources > Memory: set 8 GB or more, Apply & restart"; fi
+  printf '  ...   test-running a small linux/amd64 container (first time: a few seconds)\n'
+  m=$(limit 120 docker run --rm --platform linux/amd64 alpine:3 uname -m 2>/dev/null | tr -d '\r')
+  if [ "$m" = "x86_64" ]; then pass "can run linux/amd64 images (the IndyKite images are amd64)"
+  else bad "could not run a linux/amd64 container" "Apple Silicon: Docker Desktop > Settings > General > 'Use Rosetta for x86_64/amd64 emulation'; otherwise check Docker Hub access (proxy/VPN)"; fi
+fi
+avail_gb=$(( $(df -Pk "$HOME" | awk 'NR==2{print $4}') / 1024 / 1024 ))
+[ "$avail_gb" -ge 20 ] && pass "free disk: ${avail_gb} GB" || wrn "free disk: ${avail_gb} GB (the images need about 15 GB)"
+
+section "2. Claude Code"
+# The course runs in Claude Code: the desktop app's Code tab, or the claude CLI.
+desktop=""
+for app in "/Applications/Claude.app" "$HOME/Applications/Claude.app"; do [ -d "$app" ] && desktop=$app; done
+if [ -n "$desktop" ]; then
+  pass "Claude desktop app installed (use its Code tab for the course)"
+fi
+if command -v claude >/dev/null; then
+  printf '  ...   asking the claude CLI one question (checks login and plan, ~10 s)\n'
+  reply=$(limit 90 claude -p "Reply with exactly the word READY and nothing else." 2>&1 | tail -1)
+  case "$reply" in
+    *READY*) pass "claude CLI is logged in and answers (plan includes Claude Code)" ;;
+    *[Ll]ogin*|*[Ll]og\ in*|*"logged in"*|*[Aa]uthenticat*|*"API key"*|*401*)
+      if [ -n "$desktop" ]; then wrn "claude CLI installed but not logged in (fine if you use the desktop app's Code tab)"
+      else bad "claude CLI is installed but not logged in" "Run 'claude', type /login, sign in with an account whose plan includes Claude Code, then run this check again"; fi ;;
+    *) if [ -n "$desktop" ]; then wrn "claude CLI didn't answer (fine if you use the desktop app's Code tab)"
+       else bad "claude CLI didn't answer ($(printf '%s' "$reply" | cut -c1-80))" "Run 'claude' once and log in with an account whose plan includes Claude Code"; fi ;;
+  esac
+elif [ -z "$desktop" ]; then
+  bad "no Claude desktop app and no claude CLI" "Install the Claude desktop app (https://claude.com/download), sign in, and open the Code tab once"
+fi
+if [ -n "$desktop" ]; then
+  wrn "manual step: open Claude > Code tab, choose the folder $BOOTCAMP, and ask 'what is this folder?' (proves your plan includes Claude Code)"
+fi
+
+section "3. Gemini API key"
+key=${GEMINI_API_KEY:-}
+if [ -z "$key" ] && [ -f "$SECRETS" ]; then
+  key=$(sed -n 's/^GEMINI_API_KEY=//p' "$SECRETS" | tail -1 | tr -d "\"'")
+fi
+if [ -z "$key" ] && [ -t 0 ]; then
+  printf '  Paste your Gemini API key (input is hidden; Enter to skip): '
+  read -rs key; echo
+  if [ -n "$key" ]; then
+    mkdir -p "$WORK/secrets"; chmod 700 "$WORK/secrets"
+    touch "$SECRETS"; chmod 600 "$SECRETS"
+    grep -v '^GEMINI_API_KEY=' "$SECRETS" > "$SECRETS.tmp" 2>/dev/null; mv "$SECRETS.tmp" "$SECRETS"
+    printf 'GEMINI_API_KEY=%s\n' "$key" >> "$SECRETS"; chmod 600 "$SECRETS"
+    echo "  saved to $SECRETS (mode 600); the labs read it from there"
+  fi
+fi
+if [ -z "$key" ]; then
+  bad "no Gemini API key" "Create one at https://aistudio.google.com/apikey and run this check again"
+else
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -H "x-goog-api-key: $key" \
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite")
+  case "$code" in
+    200) pass "Gemini key works (model gemini-3.5-flash-lite available)" ;;
+    400|401|403) bad "Gemini rejected the key (HTTP $code)" "Check the key at https://aistudio.google.com/apikey (copy it again, or make a new one)" ;;
+    404) wrn "Gemini key accepted, but gemini-3.5-flash-lite isn't available to it (HTTP 404)" ;;
+    000) bad "can't reach Gemini (network)" "Check VPN/proxy access to generativelanguage.googleapis.com" ;;
+    *)   wrn "Gemini answered HTTP $code" ;;
+  esac
+fi
+key=""
+
+section "4. The two repositories and tools"
+if [ -f "$BOOTCAMP/labs/lab-0-workstation.md" ]; then pass "bootcamp folder: $BOOTCAMP"
+else bad "bootcamp folder not found ($BOOTCAMP)" "Clone or unzip the bootcamp, then run this script from its scripts/ folder"; fi
+if [ -d "$HUB/a2a/ibac-demo" ] && [ -d "$HUB/instant-stack" ]; then
+  pass "developer-hub: $HUB"
+  if git -C "$HUB" merge-base --is-ancestor "$TESTED_COMMIT" HEAD 2>/dev/null; then pass "developer-hub includes the tested commit $TESTED_COMMIT"
+  else wrn "developer-hub is older than the tested commit $TESTED_COMMIT: run 'git -C $HUB pull'"; fi
+else
+  bad "developer-hub not found at $HUB" "git clone https://github.com/indykite/developer-hub.git $HUB   (or set HUB to where it is)"
+fi
+for t in git make curl jq openssl; do
+  command -v $t >/dev/null && pass "$t" || bad "$t missing" "macOS: brew install $t   (git/make: xcode-select --install)"
+done
+if command -v python3 >/dev/null; then
+  pass "python3 $(python3 -c 'import sys;print("%d.%d"%sys.version_info[:2])')"
+else bad "python3 missing" "macOS: brew install python"; fi
+command -v uv >/dev/null && pass "uv $(uv --version 2>/dev/null | awk '{print $2}')" \
+  || bad "uv missing (runs instant-stack and the helpers)" "curl -LsSf https://astral.sh/uv/install.sh | sh   (or: brew install uv)"
+
+section "5. Network"
+for url in https://us.api.indykite.com https://eu.api.indykite.com https://hub.docker.com https://github.com; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 "$url")
+  [ "$code" != "000" ] && pass "$url" || bad "$url unreachable" "Check VPN/proxy/firewall for $url"
+done
+for p in 3300 5000; do
+  if lsof -nP -iTCP:$p -sTCP:LISTEN >/dev/null 2>&1; then wrn "port $p is in use (the course needs it; macOS AirPlay Receiver uses 5000)"
+  else pass "port $p free"; fi
+done
+
+section "6. Shell variables"
+rc=$HOME/.zshrc; case "${SHELL:-}" in */bash) rc=$HOME/.bashrc ;; esac
+if grep -q '^# IndyKite bootcamp' "$rc" 2>/dev/null; then pass "bootcamp variables are in $rc"
+else bad "bootcamp variables are not in $rc yet" "bash $BOOTCAMP/scripts/install_profile.sh   (then open a new terminal)"; fi
+[ -f "$BOOTCAMP/scripts/env.sh" ] && pass "env.sh found" || wrn "scripts/env.sh missing from the bootcamp folder"
+
+echo
+log ""; log "Result: $ok ok, $warn warnings, $fail failures"
+if [ "$fail" -eq 0 ]; then
+  printf '\033[32mREADY\033[0m  %s ok, %s warnings. See you on the day.\n' "$ok" "$warn"
+  log "READY"
+else
+  printf '\033[31mNOT READY\033[0m  %s failure(s). To fix:%b\n' "$fail" "$fixes"
+  log "NOT READY"
+fi
+echo "Summary saved to $OUT (no secrets): send it to your instructor if you need help."
