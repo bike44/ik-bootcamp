@@ -7,6 +7,7 @@
 # your instructor if anything fails.
 set -u
 TESTED_COMMIT=f9e7dc1          # developer-hub commit the course was tested on
+_WAS_SET=${BOOTCAMP:+1}   # did this terminal already have the course variables?
 BOOTCAMP=${BOOTCAMP:-$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)}
 # Find developer-hub if HUB isn't set: in $WORK, or next to the bootcamp folder.
 if [ -z "${HUB:-}" ]; then
@@ -111,8 +112,8 @@ fi
 key=""
 
 section "4. The two repositories and tools"
-if [ -f "$BOOTCAMP/labs/lab-0-workstation.md" ]; then pass "bootcamp folder: $BOOTCAMP"
-else bad "bootcamp folder not found ($BOOTCAMP)" "Clone or unzip the bootcamp, then run this script from its scripts/ folder"; fi
+if [ -f "$BOOTCAMP/scripts/env.sh" ]; then pass "bootcamp folder: $BOOTCAMP"
+else bad "bootcamp folder not found ($BOOTCAMP)" "Clone the bootcamp repo to $BOOTCAMP (see SETUP.md), or set BOOTCAMP to where it is"; fi
 if [ -d "$HUB/a2a/ibac-demo" ] && [ -d "$HUB/instant-stack" ]; then
   pass "developer-hub: $HUB"
   if git -C "$HUB" merge-base --is-ancestor "$TESTED_COMMIT" HEAD 2>/dev/null; then pass "developer-hub includes the tested commit $TESTED_COMMIT"
@@ -139,11 +140,16 @@ for p in 3300 5000; do
   else pass "port $p free"; fi
 done
 
-section "6. Shell variables"
-rc=$HOME/.zshrc; case "${SHELL:-}" in */bash) rc=$HOME/.bashrc ;; esac
-if grep -q '^# IndyKite bootcamp' "$rc" 2>/dev/null; then pass "bootcamp variables are in $rc"
-else bad "bootcamp variables are not in $rc yet" "bash $BOOTCAMP/scripts/install_profile.sh   (then open a new terminal)"; fi
-[ -f "$BOOTCAMP/scripts/env.sh" ] && pass "env.sh found" || wrn "scripts/env.sh missing from the bootcamp folder"
+section "6. Course environment (scripts/env.sh)"
+if [ -f "$BOOTCAMP/scripts/env.sh" ]; then
+  for sh in bash zsh; do
+    command -v $sh >/dev/null || continue
+    out=$(env -u WORK -u HUB -u BOOTCAMP $sh -c ". '$BOOTCAMP/scripts/env.sh' >/dev/null 2>&1; echo \"\$BOOTCAMP|\$WORK|\$HUB\"" 2>/dev/null)
+    if [ "${out%%|*}" = "$BOOTCAMP" ] && [ -n "$out" ]; then pass "sourcing env.sh sets WORK, HUB and BOOTCAMP in $sh"
+    else bad "sourcing env.sh did not set the variables in $sh" "Tell your instructor; run: $sh -c '. $BOOTCAMP/scripts/env.sh; echo \$BOOTCAMP'"; fi
+  done
+  [ "${_WAS_SET:-}" = "1" ] || wrn "this terminal hasn't loaded it yet: run   source \"$BOOTCAMP/scripts/env.sh\"   at the start of each terminal you use for the course"
+else bad "scripts/env.sh missing from the bootcamp folder" "Re-clone the bootcamp repo (see SETUP.md)"; fi
 
 echo
 log ""; log "Result: $ok ok, $warn warnings, $fail failures"

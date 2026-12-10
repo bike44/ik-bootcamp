@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Adds the bootcamp variables to your shell profile (once). Usage: bash scripts/install_profile.sh
+# OPTIONAL: adds the bootcamp variables to your shell profile. The course does not need it: sourcing scripts/env.sh each terminal is enough.
 set -eu
 BOOTCAMP=$(cd "$(dirname "$0")/.." && pwd)
 WORK=${WORK:-$(dirname "$BOOTCAMP")}
