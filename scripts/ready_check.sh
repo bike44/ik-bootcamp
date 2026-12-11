@@ -184,9 +184,17 @@ except Exception:
       names=$(printf '%s' "$body" | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
-l = d if isinstance(d, list) else next((v for v in d.values() if isinstance(v, list)), None) if isinstance(d, dict) else None
+def find(x, depth=0):
+    # The list may be wrapped ({"data": {...}}); an empty one is often left out entirely
+    if isinstance(x, list): return x
+    if isinstance(x, dict) and depth < 3:
+        for v in x.values():
+            r = find(v, depth + 1)
+            if r is not None: return r
+    return None
+l = find(d) if isinstance(d, list) else (find(d) or []) if isinstance(d, dict) else None
 if l is None: print("?")
-else: print("|".join(str(p.get("display_name") or p.get("name") or p.get("id") or "unnamed") if isinstance(p, dict) else str(p) for p in l))' 2>/dev/null)
+else: print("|".join(str(p.get("display_name") or p.get("displayName") or p.get("name") or p.get("id") or "unnamed") if isinstance(p, dict) else str(p) for p in l))' 2>/dev/null)
       case "$names" in
         "") pass "no projects yet: both slots are free for the course" ;;
         \?) wrn "couldn't read your project list: make sure the Hub's Projects page is empty before the course" ;;

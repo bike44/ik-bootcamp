@@ -25,9 +25,6 @@ from your course folder).
    > (in the Hub: open the project, **Project settings → Delete**). The ready check
    > reminds you while any project is left.
 
-4. **Make a note of your sandbox ID** (under **Organization** in the left
-   nav). Your instructor can use it to join your sandbox and help you.
-
 ## 2. Create a service account
 
 1. With **Create**, the Hub made one for you: skip to 2. With **Skip**, open
@@ -37,8 +34,7 @@ from your course folder).
 
 ## 3. Save three values
 
-The labs read them from `secrets/indykite.env` in your course folder (the
-ready check put your Gemini key there too). Move the download there, then add
+The labs read them from `secrets/indykite.env` in your course folder. Move the download there, then add
 the values. Change the file name, region and organization id to yours:
 
 ```bash
@@ -61,14 +57,3 @@ appears on screen. Keep the key names exactly as they are.
 
 `SA_TOKEN` can change everything in your organization. **Never commit it or
 paste it into a chat.**
-
-## 4. Check it
-
-```bash
-bash bootcamp/scripts/ready_check.sh
-```
-
-The section *Your IndyKite Sandbox* uses the token to list your
-organization's projects and names any it finds. It changes nothing. It passes
-when the token works, and warns you to delete any project (such as the music
-one) before the course.

@@ -81,8 +81,7 @@ The file keeps the name the labs use, though the tenant is yours.
 python3 bootcamp/scripts/verify_auth0.py "$WORK/shared-tenant.env"
 ```
 
-It should end with `0 failed`. The ready check runs this for you too
-(`bash bootcamp/scripts/ready_check.sh`).
+It should end with `0 failed`.
 
 ## Start over
 

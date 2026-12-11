@@ -1,8 +1,8 @@
-# Setup: a 15-minute ready check
+# Setup before the course
 
-The bootcamp starts with everything running in parallel, so four things must
-already work on your laptop. Set them up, run the ready check, and send the
-result to your instructor **by the day before**.
+Allow about an hour. The course starts straight into the labs, so your laptop,
+your IndyKite Sandbox and your Auth0 tenant must already work. Set them up, run
+the ready check at the end, and send the result to your instructor **by the day before**.
 
 ## 1. Install
 
