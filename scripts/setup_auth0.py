@@ -312,6 +312,19 @@ def enable_login(a, client_id):
     print(f"  = login {CONNECTION} enabled for {CONSOLE_APP}")
 
 
+def tenant_password_policy(a):
+    """Describe the tenant's own password settings (read:connections), to explain a rejection."""
+    try:
+        conn = a.call("GET", "/connections", name=CONNECTION)[0]
+    except Exception:
+        return "(could not read the tenant's password settings)\n"
+    o = conn.get("options") or {}
+    keys = [k for k in sorted(o) if "password" in k.lower() or k in ("passwordPolicy",)]
+    lines = [f"  {k}: {json.dumps(o[k])}" for k in keys]
+    return ("Your tenant's password settings (" + CONNECTION + "):\n" + "\n".join(lines) + "\n") if lines else \
+        "Your tenant reports no password settings; check Authentication > Database > " + CONNECTION + " > Password.\n"
+
+
 def ensure_users(a, password, reset):
     for uid, email, name in USERS:
         first, _, last = name.partition(" ")
@@ -337,7 +350,8 @@ def ensure_users(a, password, reset):
                 else:
                     print(f"  = user  {email}")
             elif e.status == 400 and "assword" in e.body:
-                sys.exit(f"error: Auth0 rejected the password: {e.body}\nChoose a stronger password and run again.")
+                sys.exit(f"error: Auth0 rejected the password: {e.body}\n{tenant_password_policy(a)}"
+                         "Choose a password that meets these settings and run again.")
             else:
                 raise
 
