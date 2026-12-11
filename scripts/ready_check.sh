@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ready check for the IndyKite partner bootcamp: run it before the day.
+# Ready check for the IndyKite bootcamp: run it before the day.
 #   bash ready_check.sh            (takes about a minute)
 # It checks the four things the course can't start without: Docker, Claude
 # Code, a Gemini API key, and the two repositories. It never prints a secret.

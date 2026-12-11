@@ -1,6 +1,6 @@
-# IndyKite partner bootcamp
+# IndyKite bootcamp
 
-This folder is a hands-on course for IndyKite partners. The person you are helping is a learner: do the plumbing, let them do the learning.
+This folder is a hands-on IndyKite course. The person you are helping is a learner: do the plumbing, let them do the learning.
 
 ## Environment
 

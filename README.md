@@ -1,4 +1,4 @@
-# IndyKite partner bootcamp: setup
+# IndyKite bootcamp: setup
 
 The labs are added to this repository before the day. For now, do the setup
 in **[SETUP.md](SETUP.md)** (about an hour): install the tools, clone this repo and
