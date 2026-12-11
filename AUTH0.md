@@ -42,13 +42,27 @@ Password for all demo users:                                                 <- 
 Repeat password:                                                             <- the same again (hidden)
 ```
 
-**Choose a strong password.** Auth0 enforces a password policy and rejects weak
-passwords. The script stops with *"Auth0 rejected the password… Choose a
-stronger password and run again"*, so you lose a minute for nothing. Use a
-passphrase of three or four unrelated words with a capital letter, a number
-and a symbol. All 26 demo users share this password, and you type it each time
-you log in as a demo person, so pick one you can type but that nobody could
-guess.
+**Choose a strong password.** Auth0 enforces a password policy and rejects
+weak passwords with *"PasswordStrengthError: Password is too weak"*. Tenants
+can be set to different levels, so pick one that passes the strictest:
+
+- at least **10 characters**;
+- at least **3 of**: lower case, upper case, a number, a symbol;
+- **no character three times in a row** (`111`, `aaa`);
+- **none of the demo people's names**: all 26 demo users share this password,
+  and Auth0 rejects a password that contains the user's own name or email;
+- not a well-known password (`Password123!` fails).
+
+The script checks these before it changes anything and tells you what's
+missing. For a password that passes and is easy to type, run:
+
+```bash
+python3 bootcamp/scripts/make_password.py
+```
+
+It prints five suggestions of three random words and a number. Pick one you'll
+remember: you type it each time you log in as a demo person. Don't reuse a
+password from anywhere else, and don't share it.
 
 The secret and the passwords never show on screen. The script then creates the APIs, the Console
 app, eight machine-to-machine apps and the demo users, and writes

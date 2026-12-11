@@ -380,6 +380,28 @@ def write_env(path, domain, password, console, m2m, secrets):
     os.chmod(path, 0o600)
 
 
+def password_problems(pw):
+    """Check against Auth0's strictest preset policy (Excellent) plus 'no personal data',
+    so the password works on any tenant. Returns a list of problems (empty = fine)."""
+    probs = []
+    if len(pw) < 10:
+        probs.append("at least 10 characters")
+    kinds = sum([any(c.islower() for c in pw), any(c.isupper() for c in pw),
+                 any(c.isdigit() for c in pw), any(not c.isalnum() for c in pw)])
+    if kinds < 3:
+        probs.append("at least 3 of: lower case, upper case, number, symbol")
+    if re.search(r"(.)\1\1", pw):
+        probs.append("no character 3 times in a row (like 111 or aaa)")
+    low = pw.lower()
+    parts = set()
+    for _, email, name in USERS:
+        parts.update(w for w in re.split(r"[^a-z]+", name.lower() + " " + email.split("@")[0].lower()) if len(w) >= 4)
+    hit = sorted(w for w in parts if w in low)
+    if hit:
+        probs.append("none of the demo people's names (found: " + ", ".join(hit) + ")")
+    return probs
+
+
 def ask(env, prompt, secret=False):
     v = os.environ.get(env, "").strip()
     while not v:
@@ -405,12 +427,19 @@ def main():
     client_id = ask("AUTH0_MGMT_CLIENT_ID", "Management app Client ID: ")
     client_secret = ask("AUTH0_MGMT_CLIENT_SECRET", "Management app Client Secret: ", secret=True)
     password = os.environ.get("DEMO_PASSWORD", "")
+    if password and password_problems(password):
+        sys.exit("error: DEMO_PASSWORD would be rejected by Auth0. It needs: " + "; ".join(password_problems(password)))
     while not password:
         p1 = getpass.getpass("Password for all demo users: ")
-        if p1 and p1 == getpass.getpass("Repeat password: "):
+        probs = password_problems(p1)
+        if probs:
+            print("Auth0 would reject that password. It needs:\n  - " + "\n  - ".join(probs))
+            print("Tip: python3 \"$BOOTCAMP/scripts/make_password.py\" suggests one.")
+            continue
+        if p1 == getpass.getpass("Repeat password: "):
             password = p1
         else:
-            print("Passwords empty or different - try again.")
+            print("Passwords differ - try again.")
 
     try:
         a = Auth0(domain, client_id, client_secret)
