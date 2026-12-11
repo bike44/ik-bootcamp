@@ -151,6 +151,22 @@ if [ -f "$BOOTCAMP/scripts/env.sh" ]; then
   [ "${_WAS_SET:-}" = "1" ] || wrn "this terminal hasn't loaded it yet: run   source \"$BOOTCAMP/scripts/env.sh\"   at the start of each terminal you use for the course"
 else bad "scripts/env.sh missing from the bootcamp folder" "Re-clone the bootcamp repo (see SETUP.md)"; fi
 
+section "7. Your Auth0 tenant"
+TF=$WORK/shared-tenant.env
+VER=$BOOTCAMP/scripts/verify_auth0.py; [ -f "$VER" ] || VER=$BOOTCAMP/prerequisites/auth0/verify_auth0.py
+if [ ! -f "$TF" ]; then
+  bad "no $TF yet" "Create your Auth0 tenant: follow AUTH0.md in the bootcamp folder"
+else
+  perms=$(stat -f %Lp "$TF" 2>/dev/null || stat -c %a "$TF" 2>/dev/null)
+  [ "$perms" = "600" ] && pass "shared-tenant.env is private (mode 600)" || wrn "run: chmod 600 \"$TF\"  (it holds your tenant's secrets)"
+  if [ ! -f "$VER" ]; then wrn "verify_auth0.py not found, skipping the tenant test"
+  elif out=$(python3 "$VER" "$TF" 2>&1); then pass "Auth0 tenant checks passed"
+  else
+    bad "Auth0 tenant checks failed" "Run: python3 \"$VER\" \"$TF\"   and read the lines marked FAIL (see AUTH0.md)"
+    printf '%s\n' "$out" | grep -i 'fail' | head -5 | sed 's/^/        /'
+  fi
+fi
+
 echo
 log ""; log "Result: $ok ok, $warn warnings, $fail failures"
 if [ "$fail" -eq 0 ]; then

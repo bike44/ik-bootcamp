@@ -12,4 +12,4 @@ Every command you run starts in a fresh shell, so the course variables (`WORK`, 
 
 ## Secrets
 
-Never read, print or copy anything under `$WORK/secrets/`, any `.env`, `*keys.out`, or `prerequisites/auth0/shared-tenant.env`. The learner types their own passwords and keys; you never do.
+Never read, print or copy anything under `$WORK/secrets/`, any `.env`, `*keys.out`, or `shared-tenant.env` (in `$WORK` or anywhere else). The learner types their own passwords and keys; you never do.

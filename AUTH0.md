@@ -1,0 +1,73 @@
+# Create your own Auth0 tenant
+
+The course signs people in with Auth0. You create **your own free tenant**,
+so nobody shares secrets with anyone. You do two things by hand (a tenant and
+one app); a script creates everything else. Allow about 30 minutes.
+
+You need: a browser, Python 3.9+ (`python3 --version`), and your course
+environment loaded (`source bootcamp/scripts/env.sh` from your course folder).
+
+## 1. Create a tenant
+
+1. Sign up (free) at <https://auth0.com/signup> and create a tenant. Any region and name are fine.
+2. In the dashboard, open **Applications → Applications → Create Application**.
+3. Name it `bootcamp-provisioner`, choose **Machine to Machine Applications**, click **Create**.
+4. When asked for an API, choose **Auth0 Management API**, tick these permissions, then click **Authorize**:
+
+   ```text
+   read:resource_servers   create:resource_servers
+   read:clients            create:clients            read:client_keys
+   update:clients          delete:clients
+   read:client_grants      create:client_grants
+   read:users              create:users              update:users
+   read:connections        update:connections
+   ```
+
+5. Open the app's **Settings** tab. Keep it open: you need the **Domain**, **Client ID** and **Client Secret** in a moment.
+
+## 2. Run the setup script
+
+```bash
+python3 bootcamp/scripts/setup_auth0.py --out "$WORK/shared-tenant.env"
+```
+
+It asks for five values. Here is what to type, using the **Settings** tab of your `bootcamp-provisioner` app (the example values are made up):
+
+```text
+Auth0 domain (e.g. my-tenant.eu.auth0.com): my-bootcamp.eu.auth0.com        <- Settings > Domain
+Management app Client ID: aBcD1234eFgH5678iJkL9012mNoP3456                  <- Settings > Client ID
+Management app Client Secret:                                                <- Settings > Client Secret (hidden: paste, press Enter)
+Password for all demo users:                                                 <- one password you choose (hidden)
+Repeat password:                                                             <- the same again (hidden)
+```
+
+**Choose a strong password.** Auth0 enforces a password policy and rejects weak
+passwords. The script stops with *"Auth0 rejected the password… Choose a
+stronger password and run again"*, so you lose a minute for nothing. Use a
+passphrase of three or four unrelated words with a capital letter, a number
+and a symbol. All 26 demo users share this password, and you type it each time
+you log in as a demo person, so pick one you can type but that nobody could
+guess.
+
+The secret and the passwords never show on screen. The script then creates the APIs, the Console
+app, eight machine-to-machine apps and the demo users, and writes
+`$WORK/shared-tenant.env` readable by you only. Running it again is safe: it
+only adds what's missing.
+
+`shared-tenant.env` holds your tenant's secrets. **Never commit it or paste it into a chat.**
+The file keeps the name the labs use, though the tenant is yours.
+
+## 3. Check it
+
+```bash
+python3 bootcamp/scripts/verify_auth0.py "$WORK/shared-tenant.env"
+```
+
+It should end with `0 failed`. The ready check runs this for you too
+(`bash bootcamp/scripts/ready_check.sh`).
+
+## 4. After the course
+
+Delete the `bootcamp-provisioner` app in the dashboard, then delete the tenant
+or keep it for your own demos. The provisioner's secret isn't stored in
+`shared-tenant.env`, on purpose.
