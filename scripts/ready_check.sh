@@ -15,9 +15,9 @@ if [ -z "${HUB:-}" ]; then
     if [ -d "$c/a2a/ibac-demo" ]; then HUB=$(cd "$c" && pwd); break; fi
   done
 fi
-# WORK defaults to the folder that holds developer-hub, else ~/ik-bootcamp.
+# WORK defaults to the folder that holds developer-hub, else the folder that holds the bootcamp.
 if [ -z "${WORK:-}" ]; then
-  if [ -n "${HUB:-}" ]; then WORK=$(dirname "$HUB"); else WORK=$HOME/ik-bootcamp; fi
+  if [ -n "${HUB:-}" ]; then WORK=$(dirname "$HUB"); else WORK=$(dirname "$BOOTCAMP"); fi
 fi
 HUB=${HUB:-$WORK/developer-hub}
 SECRETS=$WORK/secrets/indykite.env
@@ -151,7 +151,56 @@ if [ -f "$BOOTCAMP/scripts/env.sh" ]; then
   [ "${_WAS_SET:-}" = "1" ] || wrn "this terminal hasn't loaded it yet: run   source \"$BOOTCAMP/scripts/env.sh\"   at the start of each terminal you use for the course"
 else bad "scripts/env.sh missing from the bootcamp folder" "Re-clone the bootcamp repo (see SETUP.md)"; fi
 
-section "7. Your Auth0 tenant"
+section "7. Your IndyKite Sandbox"
+SEC=$WORK/secrets/indykite.env
+sget() { sed -n "s/^$1=//p" "$SEC" 2>/dev/null | tail -1 | tr -d "\"'"; }
+ik_url=$(sget URL_ENDPOINTS); ik_org=$(sget ORGANIZATION_ID); ik_sa=$(sget SA_TOKEN)
+missing=""; for k in URL_ENDPOINTS ORGANIZATION_ID SA_TOKEN; do [ -n "$(sget $k)" ] || missing="$missing $k"; done
+if [ -n "$missing" ]; then
+  bad "not in $SEC yet:$missing" "Create your Sandbox and save its values: follow SANDBOX.md"
+else
+  case "$ik_url" in https://us.api.indykite.com|https://eu.api.indykite.com) pass "URL_ENDPOINTS $ik_url" ;;
+    *) wrn "URL_ENDPOINTS is '$ik_url'; expected https://us.api.indykite.com or https://eu.api.indykite.com" ;; esac
+  case "$ik_org" in gid:*) pass "ORGANIZATION_ID is set" ;; *) wrn "ORGANIZATION_ID doesn't start with gid: (copy it from Organization > Settings > ID)" ;; esac
+  exp_state=$(IK_SA="$ik_sa" python3 -c '
+import os, base64, json, time
+t = os.environ["IK_SA"].split(".")
+try:
+    p = json.loads(base64.urlsafe_b64decode(t[1] + "=" * (-len(t[1]) % 4)))
+    e = p.get("exp")
+    print("none" if not e else ("expired" if e < time.time() else "ok %d" % ((e - time.time()) // 86400)))
+except Exception:
+    print("unknown")' 2>/dev/null)
+  case "$exp_state" in
+    expired) bad "SA_TOKEN has expired" "Create a new service account credential and save its token (SANDBOX.md steps 2 and 3)" ;;
+    ok\ *) d=${exp_state#ok }; [ "$d" -lt 7 ] && wrn "SA_TOKEN expires in $d day(s): create a new credential before the course" || pass "SA_TOKEN valid for $d more days" ;;
+  esac
+  resp=$(printf 'Authorization: Bearer %s\n' "$ik_sa" | curl -s --max-time 15 -H @- -w '\n%{http_code}' \
+    "$ik_url/configs/v1/projects?organization_id=$ik_org" 2>/dev/null)
+  code=${resp##*$'\n'}; body=${resp%$'\n'*}
+  case "$code" in
+    200)
+      pass "service account token works (listed your projects)"
+      names=$(printf '%s' "$body" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+l = d if isinstance(d, list) else next((v for v in d.values() if isinstance(v, list)), None) if isinstance(d, dict) else None
+if l is None: print("?")
+else: print("|".join(str(p.get("display_name") or p.get("name") or p.get("id") or "unnamed") if isinstance(p, dict) else str(p) for p in l))' 2>/dev/null)
+      case "$names" in
+        "") pass "no projects yet: both slots are free for the course" ;;
+        \?) wrn "couldn't read your project list: make sure the Hub's Projects page is empty before the course" ;;
+        *) cnt=$(printf '%s' "$names" | tr '|' '\n' | grep -c .)
+           wrn "$cnt project(s) in your organization: $(printf '%s' "$names" | sed 's/|/, /g'). Fine to keep for now, but delete them before the course: Labs 3 and 6 need both slots (Hub > project > Project settings > Delete)" ;;
+      esac ;;
+    401|403) bad "IndyKite rejected SA_TOKEN (HTTP $code)" "Check SA_TOKEN, ORGANIZATION_ID and the region in $SEC (SANDBOX.md step 3)" ;;
+    000) bad "couldn't reach $ik_url" "Check VPN/proxy/firewall for $ik_url" ;;
+    *) wrn "couldn't confirm the token (HTTP $code from the projects list): tell your instructor" ;;
+  esac
+fi
+unset ik_sa resp body
+
+section "8. Your Auth0 tenant"
 TF=$WORK/shared-tenant.env
 VER=$BOOTCAMP/scripts/verify_auth0.py; [ -f "$VER" ] || VER=$BOOTCAMP/prerequisites/auth0/verify_auth0.py
 if [ ! -f "$TF" ]; then
