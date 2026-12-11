@@ -322,7 +322,10 @@ def tenant_password_policy(a):
     keys = [k for k in sorted(o) if "password" in k.lower() or k in ("passwordPolicy",)]
     lines = [f"  {k}: {json.dumps(o[k])}" for k in keys]
     return ("Your tenant's password settings (" + CONNECTION + "):\n" + "\n".join(lines) + "\n") if lines else \
-        "Your tenant reports no password settings; check Authentication > Database > " + CONNECTION + " > Password.\n"
+        ("Your tenant uses Auth0's newer password policy; its minimum length is 15 unless you changed it.\n"
+         "See or change it, and try a password in its tester: Authentication > Database > " + CONNECTION +
+         " > Authentication Methods > Password > Configure.\n"
+         "For a long enough suggestion: python3 \"$BOOTCAMP/scripts/make_password.py\" 15\n")
 
 
 def ensure_users(a, password, reset):
@@ -395,11 +398,11 @@ def write_env(path, domain, password, console, m2m, secrets):
 
 
 def password_problems(pw):
-    """Check against Auth0's strictest preset policy (Excellent) plus 'no personal data',
-    so the password works on any tenant. Returns a list of problems (empty = fine)."""
+    """Check against Auth0's strictest preset policy (Excellent), a 12-character floor
+    (tenants may require more), and 'no personal data'. Returns a list of problems (empty = fine)."""
     probs = []
-    if len(pw) < 10:
-        probs.append("at least 10 characters")
+    if len(pw) < 12:
+        probs.append("at least 12 characters (your tenant may require more: 15 on a new tenant)")
     kinds = sum([any(c.islower() for c in pw), any(c.isupper() for c in pw),
                  any(c.isdigit() for c in pw), any(not c.isalnum() for c in pw)])
     if kinds < 3:

@@ -24,7 +24,10 @@ environment loaded (`source bootcamp/scripts/env.sh` from your course folder).
    delete:users            delete:resource_servers
    ```
 
-5. Open the app's **Settings** tab. Keep it open: you need the **Domain**, **Client ID** and **Client Secret** in a moment.
+5. Note your tenant's **minimum password length**. New tenants require **15 characters**. You can see or
+   change it under **Authentication → Database → Username-Password-Authentication → Authentication Methods →
+   Password → Configure**, which also has a **password tester** for trying a password before you use it.
+6. Go back to **Applications → Applications → bootcamp-provisioner** and open its **Settings** tab. Keep it open: you need the **Domain**, **Client ID** and **Client Secret** in a moment.
 
 ## 2. Run the setup script
 
@@ -43,10 +46,10 @@ Repeat password:                                                             <- 
 ```
 
 **Choose a strong password.** Auth0 enforces a password policy and rejects
-weak passwords with *"PasswordStrengthError: Password is too weak"*. Tenants
-can be set to different levels, so pick one that passes the strictest:
+weak passwords with *"PasswordStrengthError: Password is too weak"*. Use one
+that passes all of these:
 
-- at least **10 characters**;
+- at least your tenant's **minimum length** (15 on a new tenant, see step 1.5);
 - at least **3 of**: lower case, upper case, a number, a symbol;
 - **no character three times in a row** (`111`, `aaa`);
 - **none of the demo people's names**: all 26 demo users share this password,
@@ -57,10 +60,10 @@ The script checks these before it changes anything and tells you what's
 missing. For a password that passes and is easy to type, run:
 
 ```bash
-python3 bootcamp/scripts/make_password.py
+python3 bootcamp/scripts/make_password.py 15     # the length your tenant requires; 12 if you leave it out
 ```
 
-It prints five suggestions of two short words and a number. Pick one you'll
+It prints five suggestions of short words and a number, at least that long. Pick one you'll
 remember: you type it each time you log in as a demo person. Don't reuse a
 password from anywhere else, and don't share it.
 
