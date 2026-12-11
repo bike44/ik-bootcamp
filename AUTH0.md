@@ -60,7 +60,7 @@ missing. For a password that passes and is easy to type, run:
 python3 bootcamp/scripts/make_password.py
 ```
 
-It prints five suggestions of three random words and a number. Pick one you'll
+It prints five suggestions of two short words and a number. Pick one you'll
 remember: you type it each time you log in as a demo person. Don't reuse a
 password from anywhere else, and don't share it.
 
