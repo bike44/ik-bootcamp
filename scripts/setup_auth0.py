@@ -27,6 +27,12 @@ DEMO_PASSWORD in the environment.
 
 Options:
   --out FILE           where to write the env file (default shared-tenant.env)
+  --reset              start over: delete everything this setup created (demo
+                       users, the four APIs, this setup's apps and Auth0's
+                       Default App), then create it all fresh. Never touches
+                       the app you log in with. Asks you to type the domain
+                       first. Needs delete:users, delete:resource_servers
+                       and delete:clients.
   --reset-passwords    set every demo user's password again
   --recreate-apps      delete this setup's applications (and Auth0's Default App)
                        first, then create them fresh. Needs delete:clients.
@@ -209,6 +215,24 @@ def delete_apps(a, own_client_id):
             print(f"  - app   {c['name']}")
 
 
+def delete_users(a):
+    for uid, email, _ in USERS:
+        try:
+            a.call("DELETE", "/users/" + urllib.parse.quote(f"auth0|{uid}", safe=""))
+            print(f"  - user  {email}")
+        except ApiError as e:
+            if e.status != 404:
+                raise
+
+
+def delete_apis(a):
+    ours = {ident for ident, _ in APIS}
+    for r in a.all("/resource-servers", "resource_servers"):
+        if r.get("identifier") in ours and not r.get("is_system"):
+            a.call("DELETE", f"/resource-servers/{r['id']}")
+            print(f"  - api   {r['identifier']}")
+
+
 def ensure_apps(a):
     have = {c["name"]: c for c in a.all("/clients", "clients", fields="name,client_id")}
     old = [n for n in OBSOLETE_APPS if n in have]
@@ -366,12 +390,18 @@ def ask(env, prompt, secret=False):
 def main():
     ap = argparse.ArgumentParser(description="Configure an Auth0 tenant for the IndyKite bootcamp demos.")
     ap.add_argument("--out", default="shared-tenant.env")
+    ap.add_argument("--reset", action="store_true")
     ap.add_argument("--reset-passwords", action="store_true")
     ap.add_argument("--recreate-apps", action="store_true")
     args = ap.parse_args()
 
     domain = ask("AUTH0_DOMAIN", "Auth0 domain (e.g. my-tenant.eu.auth0.com): ")
     domain = re.sub(r"^https?://", "", domain).rstrip("/")
+    if args.reset:
+        print(f"--reset deletes the 26 demo users, the APIs {', '.join(i for i, _ in APIS)} and this setup's apps")
+        print(f"in {domain}, then creates them again. Client ids and secrets change.")
+        if input(f"Type the domain to confirm ({domain}): ").strip() != domain:
+            sys.exit("Not confirmed; nothing changed.")
     client_id = ask("AUTH0_MGMT_CLIENT_ID", "Management app Client ID: ")
     client_secret = ask("AUTH0_MGMT_CLIENT_SECRET", "Management app Client Secret: ", secret=True)
     password = os.environ.get("DEMO_PASSWORD", "")
@@ -388,10 +418,15 @@ def main():
         sys.exit(f"error: could not get a Management API token. Check the domain, client id and secret.\n{e}")
 
     try:
+        if args.reset:
+            print("Deleting")
+            delete_apps(a, client_id)
+            delete_users(a)
+            delete_apis(a)
         print("APIs")
         ensure_apis(a)
         print("Applications")
-        if args.recreate_apps:
+        if args.recreate_apps and not args.reset:
             delete_apps(a, client_id)
         console, m2m = ensure_apps(a)
         enable_login(a, console["client_id"])
@@ -410,7 +445,9 @@ def main():
                 "and any listed above with '!', then run again."
             )
         if e.status == 403 and e.what.startswith("DELETE"):
-            sys.exit("error: --recreate-apps needs the delete:clients permission on bootcamp-provisioner.")
+            sys.exit("error: --reset needs delete:clients, delete:users and delete:resource_servers on bootcamp-provisioner;\n"
+                     "--recreate-apps needs delete:clients. Add them (Applications > APIs > Auth0 Management API >\n"
+                     f"Machine to Machine Applications) and run again.\n{e}")
         if e.status == 403:
             sys.exit(f"error: missing Management API permission.\n{e}\nAdd the permissions listed in README.md.")
         sys.exit(f"error: {e}")

@@ -21,6 +21,7 @@ environment loaded (`source bootcamp/scripts/env.sh` from your course folder).
    read:client_grants      create:client_grants
    read:users              create:users              update:users
    read:connections        update:connections
+   delete:users            delete:resource_servers
    ```
 
 5. Open the app's **Settings** tab. Keep it open: you need the **Domain**, **Client ID** and **Client Secret** in a moment.
@@ -65,6 +66,22 @@ python3 bootcamp/scripts/verify_auth0.py "$WORK/shared-tenant.env"
 
 It should end with `0 failed`. The ready check runs this for you too
 (`bash bootcamp/scripts/ready_check.sh`).
+
+## Start over
+
+To wipe everything the script created and build it again (for example, to repeat the setup from a clean tenant):
+
+```bash
+python3 bootcamp/scripts/setup_auth0.py --out "$WORK/shared-tenant.env" --reset
+```
+
+It asks you to type your tenant's domain before deleting anything. It then
+deletes the 26 demo users, the four APIs, this setup's apps and Auth0's
+`Default App`, and creates them all again. It never deletes
+`bootcamp-provisioner`. Client ids and secrets change, so anything already set
+up with the old `shared-tenant.env` (IndyKite projects, demo `.env` files)
+must be set up again. If Auth0 rejects your password partway through, run the
+same command again with a stronger one.
 
 ## 4. After the course
 
