@@ -69,7 +69,7 @@ errors.
 | `mcp-iag` `404` or MCP errors | `MCP_SERVER_PATH` format | `/mcp/v1/gid:AAAA…`: `gid:` exactly once, not URL-encoded. `ANALYST_MCP_SERVER_URLS` uses the same path |
 | Analyst fails to start / Drive errors | `ANALYST_MCP_SERVER_URLS` still lists `drive=` without the `drive` profile | Remove the `drive=…` entry |
 | "Show me the invoices" does nothing | `ERP_TOOL_ENABLED` not `true`, or the `erp` profile is off | Set both, then `docker compose up -d` |
-| Stock quote `429` | Yahoo Finance rate limiting | Retry |
+| Stock quote `424` | The quote service doesn't know the ticker, or it was asleep (first call about 10 s) | Use a real ticker such as `AAPL` or `META`, and retry once. Still `429` from Yahoo? The project predates `stock_quote_resolver.py`: see Lab 3, Part A |
 | First prompt is slow | MCP sessions opening, schema fetch | Normal. It's warm after the first prompt |
 
 ## instant-stack

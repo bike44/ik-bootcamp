@@ -166,6 +166,7 @@ bootcamp/
     person_token.py              a demo person's access token in the terminal (PKCE login)
     decode_jwt.py                pretty-print a JWT's claims (finds it in any pasted text)
     usernames.py                 a lower-case `username` for each Person (Labs 3 and 6)
+    stock_quote_resolver.py      point the stock-quote resolver at the course's quote service, not Yahoo (Lab 3)
     gen_token_service_key.py     Token Service keys for ibac-demo
     instant_stack_provision.py   instant-stack "Provision everything" from the command line
     instant_stack_reset_config.py  delete a copy's project configuration so instant-stack can recreate it

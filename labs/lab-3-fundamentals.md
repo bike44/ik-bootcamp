@@ -102,17 +102,22 @@ Hub first.)
    sed -i.bak 's/"region": "europe-west1"/"region": "us-east1"/' data/ibac/manifest.json   # Linux: sed -i …
    grep '"region"' data/ibac/manifest.json     # expect "us-east1"
    python3 $BOOTCAMP/scripts/usernames.py --in-place data/ibac/nodes.json
+   python3 $BOOTCAMP/scripts/stock_quote_resolver.py --in-place data/ibac
    ```
 
-   The last line gives each person a `username`: their first name in lower
+   The `usernames.py` line gives each person a `username`: their first name in lower
    case. The Data Explorer's search matches exact, case-sensitive values, and
    a person's `external_id` is their Auth0 id (`auth0|69c4…`), so this is how
    you'll find people: search `username` = `marmaduke`. It's only for
    searching (no policy reads it), and people still log in with their email.
 
+   The last line points the `stock-quote` resolver (Part G4) at the course's
+   quote service. The dataset uses Yahoo Finance's public endpoint, which
+   often refuses.
+
    > The region is used once, when **Provision everything** creates the
    > project, and the app reads it when it starts. Run the `sed` (and the
-   > usernames line) before you start the app. A project already created in `europe-west1` stays there:
+   > other two lines) before you start the app. A project already created in `europe-west1` stays there:
    > delete it in the Hub and provision again to move it.
 
 3. **Fill its `.env`:**
@@ -158,6 +163,11 @@ credential) and the ids of everything it created into this `.env`.
 > Add them to the live project with Capture instead:
 > `python3 $BOOTCAMP/scripts/usernames.py $WORK/instant-stack-ibac/data/ibac/nodes.json > $WORK/usernames-ibac.json`,
 > then `python3 $BOOTCAMP/scripts/ik.py /capture/v1/nodes @$WORK/usernames-ibac.json`.
+>
+> Provisioned before you ran `stock_quote_resolver.py`? Replace the live
+> resolver with the configuration API (instant-stack saved its id in its `.env`):
+> `python3 $BOOTCAMP/scripts/stock_quote_resolver.py > $WORK/stock-quote-resolver.json`,
+> then `python3 $BOOTCAMP/scripts/ik.py '/configs/v1/external-data-resolvers/{EXTERNAL_DATA_RESOLVER_ID_3}' @$WORK/stock-quote-resolver.json --method PUT --sa`.
 
 > **Labs 4–5 use this project as it is after this lab.** What you add here
 > (usernames, two KYC nodes, a decision, a read-only agent, a second token introspect,
@@ -842,8 +852,9 @@ graph; run it again later and the reading changes.
 Stock quote: Millicent gets the live price for `AAPL` (her Trading
 department may retrieve the quote). Vivienne gets nothing: there's no path
 from her to the quote, so there's nothing for her to read. If Millicent gets
-**424 Failed Dependency**, the outside API didn't answer (Yahoo Finance's
-public endpoint sometimes refuses). The whole request fails, with no
+**424 Failed Dependency**, the outside API didn't answer: the quote
+service doesn't know the ticker, or it was asleep (its first call can take
+about 10 seconds; run it again). The whole request fails, with no
 partial result: that's the price of fetching live.
 </details>
 
