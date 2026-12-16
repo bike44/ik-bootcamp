@@ -1,0 +1,19 @@
+# Packages for developer-hub's Flask apps (instant-stack, music), for uv users.
+# Those apps ship a Pipfile, which uv doesn't read. With uv, run them like this:
+#   uv run --no-project --python 3.14 --with-requirements $BOOTCAMP/scripts/flask-apps-requirements.txt flask run
+# Without uv: pipenv install && pipenv run flask run
+requests
+flask
+Flask-JWT-Extended
+Flask-Migrate
+Flask-SQLAlchemy
+SQLAlchemy
+pydantic
+flask-openapi3
+rq
+redis
+python-dotenv
+urllib3
+werkzeug
+cryptography
+ijson

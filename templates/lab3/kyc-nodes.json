@@ -1,0 +1,45 @@
+{
+  "nodes": [
+    {
+      "external_id": "kyc-bambi-1",
+      "type": "KycCheck",
+      "properties": [
+        {
+          "type": "method",
+          "value": "passport"
+        },
+        {
+          "type": "status",
+          "value": "passed",
+          "metadata": {
+            "assurance_level": 3,
+            "source": "passport-scanner",
+            "verified_time": "2026-11-20T10:15:00Z",
+            "custom_metadata": {
+              "transaction_id": "PSC-20261120-48213",
+              "scanner_id": "branch-london-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "external_id": "kyc-marmaduke-1",
+      "type": "KycCheck",
+      "properties": [
+        {
+          "type": "method",
+          "value": "self-declared"
+        },
+        {
+          "type": "status",
+          "value": "passed",
+          "metadata": {
+            "assurance_level": 1,
+            "source": "web-form"
+          }
+        }
+      ]
+    }
+  ]
+}

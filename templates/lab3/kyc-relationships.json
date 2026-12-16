@@ -1,0 +1,10 @@
+{
+  "relationships": [
+    { "source": { "type": "Customer", "external_id": "cust-bambi" },
+      "target": { "type": "KycCheck", "external_id": "kyc-bambi-1" },
+      "type": "HAS_KYC", "properties": [] },
+    { "source": { "type": "Customer", "external_id": "cust-marmaduke" },
+      "target": { "type": "KycCheck", "external_id": "kyc-marmaduke-1" },
+      "type": "HAS_KYC", "properties": [] }
+  ]
+}

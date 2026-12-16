@@ -1,0 +1,9 @@
+{
+  "id": "store-decision",
+  "input_params": {
+    "decision_external_id": "decision-lab3-1",
+    "decision_description": "Late fee refunded as a goodwill gesture",
+    "document_external_id": "refund_policy",
+    "ticket_external_id": "ticket_002"
+  }
+}

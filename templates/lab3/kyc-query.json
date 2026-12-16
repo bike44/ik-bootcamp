@@ -1,0 +1,20 @@
+{
+  "project_id": "{PROJECT_ID}",
+  "policy_id": "{KYC_POLICY_ID}",
+  "name": "lab3-kyc-checks",
+  "display_name": "Lab 3 KYC checks",
+  "description": "Lab 3: list customers' KYC checks with the status, its assurance level and its source. Example: { \"id\": \"lab3-kyc-checks\", \"input_params\": { } }",
+  "status": "ACTIVE",
+  "query": {
+    "nodes": [
+      "customer.external_id",
+      "kyc.external_id",
+      "kyc.property.method",
+      "kyc.property.status",
+      "kyc.property.status.metadata.assurance_level",
+      "kyc.property.status.metadata.source"
+    ],
+    "relationships": [],
+    "aggregate_values": []
+  }
+}

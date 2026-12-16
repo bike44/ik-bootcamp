@@ -1,0 +1,11 @@
+{
+  "project_id": "{PROJECT_ID}",
+  "name": "lab3-people-introspect",
+  "display_name": "Lab 3: Auth0 ibac-people tokens",
+  "description": "Lab 3: trust Auth0 access tokens for the ibac-people audience, match sub to a Person, and copy the azp claim onto the node",
+  "ikg_node_type": "Person",
+  "jwt_matcher": { "issuer": "{AUTH0_ISSUER}", "audience": "ibac-people" },
+  "claims_mapping": { "login_client": { "selector": "azp" } },
+  "offline_validation": {},
+  "perform_upsert": true
+}

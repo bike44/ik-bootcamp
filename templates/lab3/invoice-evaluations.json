@@ -1,0 +1,67 @@
+{
+  "action": {
+    "name": "CAN_VIEW"
+  },
+  "evaluations": [
+    {
+      "subject": {
+        "type": "Person",
+        "id": "auth0|69c40d640ba356c7db9f8c8d"
+      },
+      "resource": {
+        "type": "Invoice",
+        "id": "inv-cb-001"
+      }
+    },
+    {
+      "subject": {
+        "type": "Person",
+        "id": "auth0|69c40d640ba356c7db9f8c8d"
+      },
+      "resource": {
+        "type": "Invoice",
+        "id": "inv-cb-007"
+      }
+    },
+    {
+      "subject": {
+        "type": "Person",
+        "id": "auth0|69c410bfb501d3a02bd01ea2"
+      },
+      "resource": {
+        "type": "Invoice",
+        "id": "inv-cb-007"
+      }
+    },
+    {
+      "subject": {
+        "type": "Person",
+        "id": "auth0|69c407f3b501d3a02bd0151e"
+      },
+      "resource": {
+        "type": "Invoice",
+        "id": "inv-cb-001"
+      }
+    },
+    {
+      "subject": {
+        "type": "Person",
+        "id": "auth0|69c407f3b501d3a02bd0151e"
+      },
+      "resource": {
+        "type": "Invoice",
+        "id": "inv-cb-005"
+      }
+    },
+    {
+      "subject": {
+        "type": "Person",
+        "id": "auth0|69c4129b0ba356c7db9f91ab"
+      },
+      "resource": {
+        "type": "Invoice",
+        "id": "inv-cb-006"
+      }
+    }
+  ]
+}

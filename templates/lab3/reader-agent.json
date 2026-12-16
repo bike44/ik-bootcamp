@@ -1,0 +1,7 @@
+{
+  "application_id": "{APPLICATION_ID}",
+  "name": "lab3-reader",
+  "display_name": "Lab 3 reader",
+  "description": "Lab 3: may ask AuthZEN, nothing else",
+  "api_permissions": ["Authorization"]
+}

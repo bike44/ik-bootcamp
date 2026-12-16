@@ -1,0 +1,14 @@
+{
+  "name": "indykite-bootcamp",
+  "owner": {
+    "name": "IndyKite"
+  },
+  "description": "The IndyKite bootcamp, guided by Claude.",
+  "plugins": [
+    {
+      "name": "indykite-bootcamp",
+      "source": "./indykite-bootcamp",
+      "description": "Guided IndyKite bootcamp: Claude walks you through the labs one step at a time."
+    }
+  ]
+}

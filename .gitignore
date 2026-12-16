@@ -7,3 +7,6 @@ ready-check.txt
 .DS_Store
 __pycache__/
 *.pyc
+token-service.yaml
+my-tenant.env
+site/
