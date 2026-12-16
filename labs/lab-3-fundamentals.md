@@ -154,7 +154,7 @@ Hub first.)
 **Checkpoint ✅**: the Hub shows **IBAC Demo** (single region, US). Its
 **Authorization** page lists **58** policies: 45 KBAC policies plus 13
 knowledge-query policies (the ones tagged `ibac` or `explain`, such as *Get
-Self*). **Data profile** shows 29 node types, including 8 `Agent`, 11
+Self*). **Data profile** shows 28 node types, including 8 `Agent`, 11
 `Workflow` and 9 `Invoice`. Searching the attribute `username` for
 `marmaduke` finds Marmaduke Doomington's `Person` node. The app wrote `APP_TOKEN` (your app agent
 credential) and the ids of everything it created into this `.env`.

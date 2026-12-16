@@ -203,6 +203,10 @@ curl -s http://localhost:9881/.well-known/agent-card.json | jq '{name, skills, e
 curl -s http://localhost:9102/.well-known/jwks.json | jq -r '.keys[0].kid'
 ```
 
+The first command reads the orchestrator gateway's agent card. Its `skills`
+list is empty: without a person's token the gateway offers no skills (Lab 5's
+stretch S2 reads the card again with one).
+
 The second command prints the `kid` of the key your Token Service signs
 delegation tokens with. It must match the key the platform checks them
 against: the public key in your project's delegation token introspect
@@ -223,6 +227,11 @@ every value whose name looks like a key or token, public or not.)
 Open **http://localhost:3300** (`localhost`, not `127.0.0.1`). Log in as
 **Vivienne** (`vivienne@boardroom.com` and the `DEMO_PASSWORD` you chose for
 your tenant).
+
+> Auth0 may then show **Authorize App** (*Console is requesting access to
+> your … account*). Click **Accept**: it's your own tenant and a demo person.
+> Auth0 asks this for apps on `localhost`, the first time each person logs in
+> and sometimes again, for example after the console restarts.
 
 1. Send *"Who am I?"* (or just *whoami*).
 2. Watch the audit terminal. You should see:

@@ -155,7 +155,7 @@ Confirm the details from `$HUB/instant-stack/data/intent-ibac/manifest.json`.
    with the `DEMO_PASSWORD` they chose for their tenant; you don't need to
    know it). In the **Playground**, through the **Trading Desk**, send:
    *What is the price of the quote stock_quote?*
-2. Walk the seven steps from the lab's table, one or two at a time. 👉 Ask
+2. Walk the ten steps from the lab's table, one or two at a time. 👉 Ask
    what they see for each, and explain it. Check the gateway's side yourself:
    `docker compose logs --since 10m iag-trading-desk | tail -40`. Look for
    the admission decision and the intent.
@@ -169,7 +169,7 @@ Confirm the details from `$HUB/instant-stack/data/intent-ibac/manifest.json`.
    The console truncates long claims. For the full values, run the lab's
    `person_token.py` + `curl` to `http://127.0.0.1:9901/` (the learner logs
    in as Harshvardhan in the browser), and show `.result.metadata.received`.
-4. **Checkpoint ✅**: the reply came back with all seven steps visible.
+4. **Checkpoint ✅**: the reply came back with all ten steps ticked.
 5. If they find the prompt odd: `stock_quote` is the only `Quote` node's
    `external_id` (CanBank's share, symbol `CANB`). Have them try *"What is
    the price of CANB?"*: the same intent shape, still forwarded, but the
@@ -227,7 +227,9 @@ each decision?
    `make up` alone didn't pick up the changes).
 4. They resend the Part D prompt as Harshvardhan. Expect admission
    AUTHORIZED, then a `403` because the intent isn't covered. Compare with
-   the prediction.
+   the prediction. Check the Intent step says `GET_PRICE`: the Intent Agent
+   sometimes picks `CAN_RETRIEVE`, which the skill still maps, so the
+   message is forwarded. If so, have them send it again.
 5. Restore: `cp $WORK/fleet.json.bak console/data/fleet.json`, and
    run `make down && make up` again.
 6. Unmapped skills. 👉 Ask them to predict first: *the Weather card has no

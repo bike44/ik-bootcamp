@@ -417,6 +417,12 @@ None come from the staff policy: `ops` serves no one.
    check **Graph → Intent**'s status line, or
    `curl -s http://localhost:3300/api/ibac/status`.
 
+   > Auth0 still remembers the last person who logged in, so the console
+   > may take you straight back to them (the last one from Exercise 5)
+   > without asking for a password. Click **Logout**, which signs you out of
+   > Auth0 too, and log in as Vivienne. If Auth0 shows **Authorize App**,
+   > click **Accept** (Lab 4, Step 5).
+
    **Where to look.** All of this is in the audit terminal. Each card has a
    small tag next to the service name, as `admission` does in earlier
    exercises:
@@ -488,7 +494,11 @@ None come from the staff policy: `ops` serves no one.
   answered `WHOAMI` instead. Run a prompt twice and compare.
 - *hello!* → refused by the gateway. The orchestrator never sees it.
 - *HQ weather* → found: `CAN_READ` on `Weather`, with no id but a filter
-  `resource.location == 'CanBank HQ'`.
+  `resource.location == 'CanBank HQ'`. In one test run it gave an id
+  instead, `canbank_hq`, which no node has (the node is `hq_weather`). The
+  answer came back anyway: the retriever read the weather through
+  `ciq_execute`, a tool IBAC skips because it has no COAZ mapping (see
+  below).
 - *invoices* → found, but watch the action: it varies from run to run.
   The Intent Agent may choose the staff action `CAN_VIEW`, and Vivienne gets
   her **6** rows as with IBAC off. Or it may choose `VIEW_INVOICE` (the

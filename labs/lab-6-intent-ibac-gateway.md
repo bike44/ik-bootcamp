@@ -327,11 +327,11 @@ write down what you see:
 | Step | What to find |
 | --- | --- |
 | Login | Harshvardhan's Auth0 token, audience `ibac-people` |
-| Introspect | `active` at the bridge |
+| Validate | The gateway validates the token at the bridge (signature, issuer, expiry): `active` |
 | Exchange | A delegation token: Harshvardhan, `act` = the Trading Desk's `@clients` subject; exchanged **again** with the intent |
 | whoami | The `Person` node resolved from the token |
 | Admission | **may reach the agent** (`person-can-reach-agent`; the table below says AUTHORIZED) |
-| Intent | `found · 1/1 fit`: `Person → GET_PRICE → Quote stock_quote` |
+| Intent | `found · 1/1 fit`: `Person → GET_PRICE → Quote stock_quote`. The Intent Agent is an LLM and sometimes picks `CAN_RETRIEVE` instead; the `quote-lookup` skill maps both |
 | Forward | To the agent with `X-IK-Token`, skill `quote-lookup` |
 | Discover | The console's preview: 1 of 6 agents declares a skill for this intent |
 | Confirm | The preview of a tool call on the matched skill |
@@ -341,7 +341,7 @@ Below it, **Through the gateway to the intent** lists every call in order
 (console → gateway → bridge → Token Service → platform → Intent Agent →
 agent), with the result of each.
 
-**Checkpoint ✅**: All ten steps are ticked, the heading says *Forwarded to Trading Desk Agent: 1 evaluation extracted*, and the agent's reply says **Authorization not forwarded**.
+**Checkpoint ✅**: All ten steps are ticked, the heading says *Forwarded to Trading Desk Agent: 1 evaluation extracted*, and the agent's reply has an **Authorization** row that says *not forwarded*.
 
 The stand-in agent decodes the delegation token it received, so you don't
 need to copy anything. In the agent's reply, open what it **received**:
@@ -443,10 +443,13 @@ missing.
 
    Log in to the console again if it asks.
 
-4. As Harshvardhan, send the Part D prompt again.
+4. As Harshvardhan, send the Part D prompt again. Check the **Intent**
+   step: it must say `GET_PRICE`. If the Intent Agent picked `CAN_RETRIEVE`
+   this time (Part D), the skill still covers it and the message is
+   forwarded, so send the prompt again.
 
-**Checkpoint ✅**: Admission is still AUTHORIZED, but the intent is not
-covered, so you get `403`. Restore the backup (`cp $WORK/fleet.json.bak console/data/fleet.json`) and run `make down && make up` again.
+**Checkpoint ✅**: Admission is still AUTHORIZED, but the intent
+(`GET_PRICE`) is not covered, so you get `403`. Restore the backup (`cp $WORK/fleet.json.bak console/data/fleet.json`) and run `make down && make up` again.
 
 Then try the global switch for skills without COAZ mappings. The Weather agent's
 card has no `x-coaz-mappings` at all, and all staff (support and trading)
@@ -470,6 +473,9 @@ may reach it.
    docker inspect $(docker compose ps -q iag-weather) \
      --format '{{range .Config.Env}}{{println .}}{{end}}' | grep UNMAPPED   # should say deny
    ```
+
+   It prints `JARVIS_IBAC_CAPABILITIES_UNMAPPED=deny`: the gateway's own name
+   for the setting that `IAG_IBAC_UNMAPPED` in `.env` fills.
 
 3. Click **deny** under *no mapping* in the console too, so its preview
    matches the gateways. Then send the same prompt to Weather again.
