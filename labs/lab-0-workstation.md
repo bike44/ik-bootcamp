@@ -65,12 +65,12 @@ They run under Rosetta emulation:
    > `preflight.sh` warns when a demo stack runs from outside `$HUB`.
 
 2. Create the course folder, clone the repo, and save the shared tenant
-   file. Your instructor may give you a specific commit to check out, because
-   the demos change often.
+   file. The demos change often, so the course uses the `developer-hub`
+   commit it was tested with (the README's **Tested with** line).
 
    ```bash
    mkdir -p $WORK && git clone https://github.com/indykite/developer-hub.git $HUB
-   # git -C $HUB checkout <commit from instructor>
+   git -C $HUB checkout -B bootcamp 2f343f2e7e1179fdbd7cf4bf04ab587f095fbe53   # the tested commit
    cp ~/Downloads/shared-tenant.env $WORK/shared-tenant.env
    chmod 600 $WORK/shared-tenant.env
    ```

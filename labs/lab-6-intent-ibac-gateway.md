@@ -96,9 +96,11 @@ python3 $BOOTCAMP/scripts/fill_env.py .env --profile intent-ibac-gateway \
 sed -i '' -E '/^(AGENT_GATEWAY|TOKEN_SERVICE|INTENT_AGENT)_IMAGE=/d' .env   # Linux: sed -i -E …
 ```
 
-The `sed` removes the image lines that `.example.env` ships with (they pin
-an older release, 2.115.1). Without them, the compose file's own pins apply:
-the same 2.117.6 images you pre-pulled in Lab 0 and use in Labs 4–5.
+The `sed` is a safety net: it removes any image lines that are switched on
+in `.env`. At the tested commit (the README's **Tested with** line),
+`.example.env` has none, so the compose file's own pins apply: the same
+2.124.3 Agent Gateway and Token Service images you pulled during Lab 3 and
+use in Labs 4–5.
 
 **Checkpoint ✅**: it ends with `0 missing`. If a key is missing, add it to
 the file named in the message and run the command again.

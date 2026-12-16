@@ -47,9 +47,15 @@ Do these in order, one at a time.
    for the session's folder, which is usually the `bootcamp` clone inside it.
    Create it if needed. If
    `$WORK/developer-hub` doesn't exist, clone
-   `https://github.com/indykite/developer-hub.git` into it. If their
-   instructor gave a commit, check it out (👉 ask once whether they were
-   given one).
+   `https://github.com/indykite/developer-hub.git` into it. Then put it on
+   the commit the course was tested with: the **Tested with** line in the
+   bootcamp `README.md` names it. With `<hub>` as in step 3:
+   - `git -C <hub> rev-parse HEAD` already gives that commit: nothing to do.
+   - Otherwise, if `git -C <hub> status --porcelain --untracked-files=no`
+     is empty, tell the learner in one line, then run
+     `git -C <hub> fetch --quiet origin && git -C <hub> checkout -B bootcamp <commit>`.
+   - If it isn't empty (they've changed files in `developer-hub`), show
+     them which files and 👉 ask before you touch it.
 3. **Record the paths:**
    `bootcamp_progress.py init --bootcamp-dir <bootcamp_dir> --hub <hub>`, where `<hub>`
    is `$HUB` if it's set, otherwise `$WORK/developer-hub`.

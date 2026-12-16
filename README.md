@@ -27,6 +27,19 @@ You've done the [setup](SETUP.md) and your ready check said `READY`. Then:
 4. **Type `/start-bootcamp`.** Claude checks your setup and starts you at
    Lab 3.
 
+**Tested with:** `developer-hub` commit
+[`2f343f2`](https://github.com/indykite/developer-hub/commit/2f343f2e7e1179fdbd7cf4bf04ab587f095fbe53)
+(2026-12-10, *feat: update demos with latest docker images*), which runs the
+Agent Gateway and Token Service 2.124.3. `developer-hub` changes often (a
+newer commit already moves the images on), so use this one.
+`/start-bootcamp` puts your clone on it, on a local branch called
+`bootcamp`. To do it yourself, from your course folder:
+
+```bash
+git -C developer-hub fetch --quiet origin
+git -C developer-hub checkout -B bootcamp 2f343f2e7e1179fdbd7cf4bf04ab587f095fbe53
+```
+
 Keep the [cheat sheet](reference/cheatsheet.md) open (`/bootcamp-cheatsheet`
 in Claude): every prediction in the labs can be answered from it.
 
