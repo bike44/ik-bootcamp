@@ -43,6 +43,11 @@ git -C developer-hub checkout -B bootcamp 2f343f2e7e1179fdbd7cf4bf04ab587f095fbe
 Keep the [cheat sheet](reference/cheatsheet.md) open (`/bootcamp-cheatsheet`
 in Claude): every prediction in the labs can be answered from it.
 
+**When you finish**, or when the session ends: send your instructor `bootcamp-feedback.md` from your course folder, the
+same way you sent `ready-check.txt`.
+`/bootcamp-feedback` adds to it as you go, it holds no secrets, and nothing
+is sent automatically. No file? A few lines in a message work too.
+
 ## What you will be able to do
 
 By the end you can:

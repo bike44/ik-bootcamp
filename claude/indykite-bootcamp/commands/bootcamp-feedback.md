@@ -10,5 +10,7 @@ The learner wants to give feedback on the bootcamp.
    needed). Include the date, the current lab and step from
    `bootcamp_progress.py show`, and their words, verbatim. Never include
    secrets.
-3. Confirm it's saved. Say the file is theirs to send to the bootcamp owner
-   (nothing is sent automatically), then go back to where they were.
+3. Confirm it's saved, with the file's full path. Say that nothing is sent
+   automatically: at the end of the course they send the file to their
+   instructor, the same way they sent `ready-check.txt`. Then go back to
+   where they were.

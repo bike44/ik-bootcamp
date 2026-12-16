@@ -291,4 +291,8 @@ lab's Part H (H1–H3).
    conversational.
 3. `$PROG done lab-6`. Give a two-line recap: their predictions compared with
    the results, from `$PROG show`.
-4. This is the last lab: congratulate them, and mention `/bootcamp-feedback`.
+4. This is the last lab: congratulate them. 👉 Ask whether there's anything
+   they'd like to add to their feedback, and record it as `/bootcamp-feedback`
+   does. Then give the full path of `$WORK/bootcamp-feedback.md` and ask them
+   to send it to their instructor, the same way they sent `ready-check.txt`.
+   Nothing is sent automatically.

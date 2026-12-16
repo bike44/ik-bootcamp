@@ -97,3 +97,10 @@ brackets covers it. An instructor can use them as a closing discussion.
     to match, signature validation, the node type <code>sub</code> maps to,
     and a claims mapping. With <code>perform_upsert</code>, the first valid
     token creates the user's node with the mapped claims.</details>
+
+## Before you go
+
+Send your instructor `bootcamp-feedback.md` from your course folder, the same
+way you sent `ready-check.txt`. `/bootcamp-feedback` in Claude adds to it.
+It holds no secrets, and nothing is sent automatically. No file? A few
+lines in a message work too.

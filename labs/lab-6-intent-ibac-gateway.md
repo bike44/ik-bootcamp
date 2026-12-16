@@ -674,3 +674,10 @@ Keep the project. You can come back to it any time with `make up`.
    COAZ mappings, and none of them covers <code>CAN_DISCLOSE</code> on
    <code>Document</code>, so the gateway already refuses with
    <code>403</code> (intent mismatch) under either setting.</details>
+
+## Send your feedback
+
+This is the last lab. Send your instructor `bootcamp-feedback.md` from your
+course folder, the same way you sent `ready-check.txt`. `/bootcamp-feedback`
+in Claude adds to it as you go; nothing is sent automatically. No file? A
+few lines in a message work too.
