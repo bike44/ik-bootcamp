@@ -166,14 +166,18 @@ of a data warehouse, a document store, or a CRM.
 
 <details><summary>Expected</summary>
 
-1. `true`. 2. `false`. 3. Neither agent can answer, **by design**: an agent acts for the person
-who is logged in, and only for them. It can look up only that person
-(`get-self`), so it has no subject to ask about; and even given another
-person's id, the platform binds every question to the logged-in person's
-token and refuses it. The reverse shows it isn't about permissions:
-Millicent may retrieve the quote herself, yet Vivienne's agent still can't
-ask about her. (The console may word this as *"not available on your
-account"* or *"Authorization evaluation failed"*.) 4. `trading
+1. `true`. 2. `false`. 3. Neither agent gets a real answer, **by design**: the platform binds
+every question to the logged-in person's token, so a question about anyone
+else is refused. The agent may still try. It can find the other person's
+Auth0 id (for example through the MCP server's resources) and send an
+evaluation with it, and the platform refuses that evaluation. Then watch
+what the agent says: it may report the refusal as a *no*. As Millicent:
+*"Vivienne Boardroom does not have the authorization…"* (true, by luck). As
+Vivienne: *"Millicent Contextsworth cannot get a stock quote. Authorization
+evaluation failed."* That's wrong: Millicent can (step 1). The platform's
+refusal is right; the agent's wording isn't. So the data is safe, but an
+agent's summary of a refusal can mislead. The console may also word it as
+*"not available on your account"*. 4. `trading
 -[CAN_RETRIEVE]-> stock_quote`. Policy `person-can-retrieve-quote`:
 `Person -WORKS_IN-> Department -CAN_RETRIEVE-> Quote`. Support has no such
 edge.

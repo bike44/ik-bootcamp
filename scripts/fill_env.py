@@ -63,6 +63,8 @@ PROFILES = {
 }
 
 SECRET_NAME = re.compile(r"(SECRET|TOKEN|PASSWORD|API_KEY|JWK|PRIVATE)", re.I)
+# Names of ids and images aren't secrets, even with TOKEN in them (TOKEN_INTROSPECT_ID_2).
+NOT_SECRET_NAME = re.compile(r"(_ID(_\d+)?|_IMAGE)$", re.I)
 LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$")
 PLACEHOLDER = re.compile(r"^$|<[^>]*>|^CHANGE_ME$|^valid\.appagent\.token$|^your_.*_here$")
 
@@ -131,7 +133,7 @@ def main():
     if a.show:
         have = parse(a.target)
         for k in [k for k in a.show.split(",") if k]:
-            if SECRET_NAME.search(k):
+            if SECRET_NAME.search(k) and not NOT_SECRET_NAME.search(k):
                 print(f"  {k}: (secret, not shown)")
             else:
                 print(f"  {k}={have.get(k, '')}")

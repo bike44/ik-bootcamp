@@ -40,6 +40,8 @@ import urllib.request
 LINE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$")
 PLACEHOLDER = re.compile(r"\{([A-Z][A-Z0-9_]*)\}")
 SECRET_KEY = re.compile(r"(token|secret|private|password|agent_config)", re.I)
+# Names of ids and images aren't secrets, even with TOKEN in them (TOKEN_INTROSPECT_ID_2).
+NOT_SECRET_NAME = re.compile(r"(_ID(_\d+)?|_IMAGE)$", re.I)
 
 
 def parse(path):
@@ -136,7 +138,7 @@ def main():
         val = env.get(name) or os.environ.get(name)
         if not val:
             sys.exit(f"placeholder {{{name}}}: not in {env_path} or your environment")
-        if SECRET_KEY.search(name):
+        if SECRET_KEY.search(name) and not NOT_SECRET_NAME.search(name):
             sys.exit(f"placeholder {{{name}}}: refusing to put a secret into a request")
         return val
 

@@ -1,6 +1,6 @@
 {
   "name": "indykite-bootcamp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Guided IndyKite bootcamp: Claude walks you through the labs one step at a time, checks each result, and keeps your secrets out of the conversation.",
   "author": {
     "name": "IndyKite"
